@@ -1,0 +1,21 @@
+{
+  "name": "scientific-calculator",
+  "version": "1.0.0",
+  "description": "A fast, keyboard-friendly scientific calculator built with vanilla HTML, CSS and JavaScript.",
+  "private": true,
+  "scripts": {
+    "start": "npx --yes serve .",
+    "test": "node --test tests/"
+  },
+  "keywords": [
+    "calculator",
+    "scientific-calculator",
+    "javascript",
+    "parser",
+    "github-pages"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}

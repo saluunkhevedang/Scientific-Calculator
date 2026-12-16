@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A fast, keyboard-friendly scientific calculator built with vanilla HTML, CSS and JavaScript." />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Scientific Calculator</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%236366f1'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='Arial'%3E%CF%80%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script>
+    // Apply saved theme before paint to avoid a flash of the wrong theme.
+    try {
+      const saved = localStorage.getItem('calc-theme');
+      if (saved) document.documentElement.dataset.theme = saved;
+    } catch (e) { /* storage unavailable */ }
+  </script>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <h1 class="title">Scientific Calculator</h1>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="historyToggle" type="button" aria-label="Toggle history" aria-expanded="false" title="History (H)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4l3 2m6-2a9 9 0 1 1-3-6.7M21 3v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <section class="calculator" aria-label="Calculator">
+        <div class="display" aria-live="polite">
+          <div class="display-meta">
+            <span class="badge" id="angleBadge">DEG</span>
+            <span class="badge badge-mem" id="memBadge" hidden>M</span>
+            <button class="copy-btn" id="copyBtn" type="button" title="Copy result">Copy</button>
+          </div>
+          <div class="expression" id="expression" aria-label="Expression"></div>
+          <div class="result" id="result" aria-label="Result">0</div>
+        </div>
+
+        <div class="keys" id="keys">
+          <!-- Row 1: memory + angle mode -->
+          <button class="key key-fn" data-action="mc" title="Memory clear">MC</button>
+          <button class="key key-fn" data-action="mr" title="Memory recall">MR</button>
+          <button class="key key-fn" data-action="mplus" title="Add to memory">M+</button>
+          <button class="key key-fn" data-action="mminus" title="Subtract from memory">M−</button>
+          <button class="key key-fn key-mode" data-action="angle" id="angleKey" title="Switch degrees / radians">DEG</button>
+
+          <!-- Row 2 -->
+          <button class="key key-fn" data-insert="sin(">sin</button>
+          <button class="key key-fn" data-insert="cos(">cos</button>
+          <button class="key key-fn" data-insert="tan(">tan</button>
+          <button class="key key-fn" data-insert="π">π</button>
+          <button class="key key-fn" data-insert="e">e</button>
+
+          <!-- Row 3 -->
+          <button class="key key-fn" data-insert="asin(">sin⁻¹</button>
+          <button class="key key-fn" data-insert="acos(">cos⁻¹</button>
+          <button class="key key-fn" data-insert="atan(">tan⁻¹</button>
+          <button class="key key-fn" data-insert="ln(">ln</button>
+          <button class="key key-fn" data-insert="log(">log</button>
+
+          <!-- Row 4 -->
+          <button class="key key-fn" data-insert="^2" data-kind="op">x²</button>
+          <button class="key key-fn" data-insert="^" data-kind="op">xʸ</button>
+          <button class="key key-fn" data-insert="√(">√</button>
+          <button class="key key-fn" data-insert="∛(">∛</button>
+          <button class="key key-fn" data-insert="!" data-kind="op">x!</button>
+
+          <!-- Row 5 -->
+          <button class="key key-fn" data-insert="(">(</button>
+          <button class="key key-fn" data-insert=")" data-kind="op">)</button>
+          <button class="key key-fn" data-insert="%" data-kind="op">%</button>
+          <button class="key key-danger" data-action="clear" title="Clear (Esc)">AC</button>
+          <button class="key key-danger" data-action="backspace" title="Backspace" aria-label="Backspace">⌫</button>
+
+          <!-- Row 6 -->
+          <button class="key key-num" data-insert="7">7</button>
+          <button class="key key-num" data-insert="8">8</button>
+          <button class="key key-num" data-insert="9">9</button>
+          <button class="key key-op" data-insert="÷" data-kind="op" aria-label="Divide">÷</button>
+          <button class="key key-fn" data-insert="^(−1)" data-kind="op" title="Reciprocal">1/x</button>
+
+          <!-- Row 7 -->
+          <button class="key key-num" data-insert="4">4</button>
+          <button class="key key-num" data-insert="5">5</button>
+          <button class="key key-num" data-insert="6">6</button>
+          <button class="key key-op" data-insert="×" data-kind="op" aria-label="Multiply">×</button>
+          <button class="key key-fn" data-insert="abs(" title="Absolute value">|x|</button>
+
+          <!-- Row 8 -->
+          <button class="key key-num" data-insert="1">1</button>
+          <button class="key key-num" data-insert="2">2</button>
+          <button class="key key-num" data-insert="3">3</button>
+          <button class="key key-op" data-insert="−" data-kind="op" aria-label="Subtract">−</button>
+          <button class="key key-fn" data-insert="Ans" title="Previous answer">Ans</button>
+
+          <!-- Row 9 -->
+          <button class="key key-num" data-insert="0">0</button>
+          <button class="key key-num" data-insert=".">.</button>
+          <button class="key key-fn" data-insert="exp(" title="e to the power x">eˣ</button>
+          <button class="key key-op" data-insert="+" data-kind="op" aria-label="Add">+</button>
+          <button class="key key-equals" data-action="equals" title="Evaluate (Enter)">=</button>
+        </div>
+      </section>
+
+      <aside class="history" id="history" aria-label="History">
+        <div class="history-head">
+          <h2>History</h2>
+          <button class="link-btn" id="clearHistory" type="button">Clear</button>
+        </div>
+        <ul class="history-list" id="historyList"></ul>
+        <p class="history-empty" id="historyEmpty">No calculations yet.</p>
+      </aside>
+    </div>
+
+    <footer class="footer">
+      <span>Keyboard: digits, + − × ÷ ^ ( ) ! %, <kbd>Enter</kbd> =, <kbd>Esc</kbd> clear, <kbd>Backspace</kbd> delete</span>
+    </footer>
+  </main>
+
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
